@@ -45,10 +45,24 @@ def main() -> None:
         check(bool(re.fullmatch(r"[A-Za-z0-9_-]{1,32}", entry["id"])), "bad rule id")
         check(1 <= len(entry["name"]) <= build.NAME_LIMIT, "bad rule name")
         check(1 <= len(entry["body"]) <= build.BODY_LIMIT, "bad rule body length")
+    check(len(entries) == 1 and entries[0]["id"] == "reframe-sharpen", "expected the one merged reframe-sharpen rule")
 
     for required in ["LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "README.md"]:
         check((ROOT / required).is_file(), f"missing {required}")
-    print(f"OK: {len(entries)} rules, skill + {len(list((SKILL_DIR / 'references').iterdir()))} references")
+
+    vendor = ROOT / "vendor" / "dsh-prompt-rewriter"
+    vendor_pkg = json.loads((vendor / "package.json").read_text(encoding="utf-8"))
+    check(vendor_pkg.get("name") == "dsh-prompt-rewriter", "vendor package name mismatch")
+    check(vendor_pkg.get("version") == "1.14.0", "vendor version mismatch")
+    for name in ["index.js", "client.js", "cordis.patch.yml", "LICENSE", "NOTICE.md", "AUTHORS"]:
+        check((vendor / name).is_file(), f"missing vendor file: {name}")
+    for dep in ["@deepseek-ai/schemastery", "@deepseek-ai/cosmokit", "@standard-schema/spec"]:
+        check((vendor / "node_modules" / dep / "package.json").is_file(), f"missing vendor dependency: {dep}")
+
+    print(
+        f"OK: {len(entries)} rule, skill + {len(list((SKILL_DIR / 'references').iterdir()))} references, "
+        "vendor dsh-prompt-rewriter " + vendor_pkg["version"]
+    )
 
 
 if __name__ == "__main__":

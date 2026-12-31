@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.4.0 — 2026-12-31
+
+### Added
+
+- Vendored **unmodified** `dsh-prompt-rewriter` 1.14.0 plus its three MIT runtime dependencies under `vendor/dsh-prompt-rewriter/`; provenance and hashes in `vendor/UPSTREAM.md`.
+- `install.py` now installs the whole fish-tail-ready stack: plugin → profile `node_modules`, package.json dependency + `dsh.profile.bundles`, skill, merged `customRules`, and `ruleSet: custom:reframe-sharpen`.
+- `AGENTS.md`: machine-readable install plan for other agents, with success markers and post-install checks.
+- `rewriter-rules/install.py` merges into existing `customRules` (keeps other rules), prints before/after ids and reports `REFRAME_SHARPEN_RULES_OK`.
+- README is now an open, no-prerequisite install guide.
+
+### Changed
+
+- Repo visibility is public; anyone can read/clone.
+- `tools/validate.py` also checks the vendored 1.14.0 plugin, its license files and bundled deps.
+
 ## v0.3.0 — 2026-12-31
 
 ### Changed

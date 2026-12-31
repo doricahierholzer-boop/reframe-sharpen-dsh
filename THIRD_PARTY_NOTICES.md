@@ -25,6 +25,21 @@ listed below.
 
 - `cursor-team-kit/skills/verify-this/SKILL.md`
 
+## dsh-prompt-rewriter 1.14.0 — Copyright (c) 2026 dsh-prompt-rewriter contributors
+
+Vendored **unmodified** under `vendor/dsh-prompt-rewriter/` from npm
+(`dsh-prompt-rewriter@1.14.0`). See `vendor/dsh-prompt-rewriter/LICENSE` for the
+MIT text and `AUTHORS` for the maintainers. `vendor/dsh-prompt-rewriter/NOTICE.md`
+records third-party material inside that package: some whale-tail contours are
+MIT (Copyright (c) 2026 01Virex), and the DeepSeek brand mark is excluded from
+the MIT grant. Provenance, tarball hashes and the npm integrity value are in
+`vendor/UPSTREAM.md`.
+
+Its three bundled runtime dependencies in
+`vendor/dsh-prompt-rewriter/node_modules/` are also MIT and keep their own
+LICENSE files: `@deepseek-ai/schemastery` 3.20.1, `@deepseek-ai/cosmokit`
+1.10.1, `@standard-schema/spec` 1.1.0.
+
 ## MIT License
 
 Copyright (c) 2026 Lauren Tan
