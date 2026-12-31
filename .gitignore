@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+*.bak-reframe-sharpen-*
+.DS_Store
+Thumbs.db

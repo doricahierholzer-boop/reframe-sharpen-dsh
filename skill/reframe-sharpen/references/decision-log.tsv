@@ -1,0 +1,3 @@
+time	decision	why	evidence	result
+# 多步 / 无人值守 / 要交接的任务：一决定一行；小事不记
+# 例：2026-12-31T10:30+08:00	pick baseline	need a control before editing	git rev-parse HEAD = abc123	baseline recorded
