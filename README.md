@@ -37,6 +37,7 @@ python install.py
 
 - 自定义 profile：`python install.py --profile-dir "…/profiles/desktop"`；看全部参数：`python install.py --help`。
 - 只想手动装：复制 `skill/reframe-sharpen/` 到 `~/.dsh/skills/`，把 `rewriter-rules/custom-rules.json` 整段贴进 **设置 → 提示词增强 → 自定义规则**，再把增强规则选成 **Reframe × Sharpen 需求深挖**。
+- 安装脚本会把现有 `customRules` 替换成这一条（写前留 `cordis.patch.yml` 备份）；若你已手动加过别的自定义规则，先合并，别直接跑。
 - 想在对话里用到能读文件、开链接的版本：说「用 reframe-sharpen 技能对这段需求做 Reframe，材料在 …，只改写不执行」。
 
 > 输入框规则是单次模型调用，**没有网页工具**，只能依据草稿、输入框附件和对话。外部事实只能标「待核」。要读仓库、打开链接核实，用技能版。
