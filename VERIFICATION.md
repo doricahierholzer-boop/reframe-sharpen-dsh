@@ -23,7 +23,7 @@ This is a record of what was actually observed, including what is **not** verifi
 |---|---|---|
 | Rewritten text follows the new rule | The actual model call failed in the long session with `DeepSeek Messages transport failed`; in a fresh conversation with the `token:deepseek-v4.1-flash-1214` model it returned `402 TOKEN_PACK_INSUFFICIENT` (Token 包可用余量不足). A temporary switch of the enhancer to `devsail/deepseek-v4.1-flash-1214-free` also ended in `TOKEN_PACK_INSUFFICIENT`; the temporary setting was reverted. No rewritten text was produced, so "output matches the Reframe/Sharpen structure" could not be observed. | **INCONCLUSIVE** (external model quota/transport; not a config failure) |
 | Other-agent automatic install in a real session | `AGENTS.md` + README commands are static; the clean-profile commands were run by us, not by a second independent agent reading only the repo. | **INCONCLUSIVE** until a second agent runs it |
-| Public repo/anonymous access | Checked after making the repo public; see the latest `git log` / repo state. | tracked in the release notes |
+| Public repo / anonymous access | After `PATCH /repos/... {"private":false}`: API returned `visibility=public`; anonymous `raw.githubusercontent.com/.../main/README.md`, `install.py`, `AGENTS.md`, `VERIFICATION.md`, `vendor/dsh-prompt-rewriter/package.json` all returned HTTP 200; `git -c credential.helper= ls-remote` with `GIT_TERMINAL_PROMPT=0` returned `29ff455…` for `refs/heads/main`; HTML page 200 | VERIFIED |
 
 ## How to finish the one open UI check
 
