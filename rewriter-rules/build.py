@@ -11,8 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RULES = [
-    ("reframe", "Reframe 需求重构", "reframe.md"),
-    ("sharpen", "Sharpen 需求深化", "sharpen.md"),
+    ("reframe-sharpen", "Reframe × Sharpen 需求深挖", "reframe-sharpen.md"),
 ]
 BODY_LIMIT = 4000
 TEXT_LIMIT = 32000

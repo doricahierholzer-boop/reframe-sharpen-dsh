@@ -124,4 +124,4 @@ description: "按需把模糊或偏浅的需求变准、变深、变可验收：
 - `references/decision-log.tsv`：决策流水账模板。
 - `references/example-orca.md`：一个从 Reframe 到 Sharpen 的示例（教学示例，不是已部署）。
 - `references/pilot-scorecard.md`：A/B/C 试点评分表（模板，尚无实测结论）。
-- 输入框快速版：DSH「提示词增强」插件的两条自定义规则 `Reframe 需求重构`、`Sharpen 需求深化`（`Ctrl+J` 切规则，`Ctrl+E` 改写，不发送）。那条通路没有网页工具，只能看草稿、输入框附件与对话；要核链接、读仓库用本技能。
+- 输入框快速版：DSH「提示词增强」插件的合并规则 `Reframe × Sharpen 需求深挖`（`Ctrl+E` / 鲸鱼尾巴直接改写，不发送；`Ctrl+J` 可切回别的规则）。那条通路没有网页工具，只能看草稿、输入框附件与对话；要核链接、读仓库用本技能。

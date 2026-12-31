@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the two custom rules into a dsh-prompt-rewriter profile patch.
+"""Install the combined reframe-sharpen custom rule into a dsh-prompt-rewriter patch.
 
 Target: the `dsh-prompt-rewriter` row of `<profile>/cordis.patch.yml`.
 Default profile: ~/.dsh/profiles/desktop (DSH Desktop on Windows).
@@ -9,8 +9,9 @@ Usage:
     python install.py
     python install.py --profile-dir "C:/Users/me/.dsh/profiles/desktop"
 
-It backs up the patch next to itself before writing. It does not install or
-enable dsh-prompt-rewriter itself and does not change the active rule set.
+It sets the active `ruleSet` to the combined custom rule, so the whale-tail
+button / Ctrl+E uses it directly. It backs up the patch before writing. It does
+not install or enable dsh-prompt-rewriter itself.
 """
 from __future__ import annotations
 
@@ -108,7 +109,27 @@ def apply_rules_to_text(text: str, rules_json: str) -> str:
     return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
 
 
-def verify_with_yaml(patch_text: str, rules_json: str) -> None:
+def set_rule_set_in_text(text: str, selection: str) -> str:
+    """Make the dsh-prompt-rewriter row use the combined rule by default."""
+    lines = text.splitlines()
+    start, end = _block_range(lines)
+    for i in range(start, end):
+        m = re.match(r"^(\s*)ruleSet\s*:", lines[i])
+        if m:
+            lines[i] = f"{m.group(1)}ruleSet: {selection}"
+            return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+    cfg = next(
+        (i for i in range(start, end) if re.match(r"^\s*config\s*:\s*$", lines[i])),
+        None,
+    )
+    if cfg is None:
+        raise SystemExit("the dsh-prompt-rewriter row has no block-style `config:`; edit it by hand")
+    indent = " " * (len(lines[cfg]) - len(lines[cfg].lstrip()) + 2)
+    lines.insert(cfg + 1, f"{indent}ruleSet: {selection}")
+    return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+
+
+def verify_with_yaml(patch_text: str, rules_json: str, selection: str) -> None:
     try:
         import yaml  # type: ignore
     except ImportError:
@@ -123,7 +144,9 @@ def verify_with_yaml(patch_text: str, rules_json: str) -> None:
         raise SystemExit("YAML re-read failed: no config for dsh-prompt-rewriter")
     if row["config"].get("customRules") != rules_json:
         raise SystemExit("YAML re-read failed: customRules does not round-trip")
-    print("YAML re-read OK; ruleSet left as:", row["config"].get("ruleSet", "(unset)"))
+    if row["config"].get("ruleSet") != selection:
+        raise SystemExit("YAML re-read failed: ruleSet was not set to " + selection)
+    print("YAML re-read OK; ruleSet =", row["config"].get("ruleSet"))
 
 
 def main() -> None:
@@ -144,10 +167,11 @@ def main() -> None:
         raise SystemExit(f"patch not found: {patch}")
 
     old = patch.read_text(encoding="utf-8")
-    new = apply_rules_to_text(old, rules_json)
+    selection = "custom:" + entries[0]["id"]
+    new = set_rule_set_in_text(apply_rules_to_text(old, rules_json), selection)
     changed = new != old
     print(f"target: {patch}")
-    print(f"rules: {', '.join(e['id'] for e in entries)}; text={len(rules_json)} chars; changed={changed}")
+    print(f"rules: {', '.join(e['id'] for e in entries)}; text={len(rules_json)} chars; ruleSet={selection}; changed={changed}")
     if args.dry_run:
         print("dry-run: nothing written")
         return
@@ -157,7 +181,7 @@ def main() -> None:
         shutil.copy2(patch, backup)
         print(f"backup: {backup}")
         patch.write_text(new, encoding="utf-8")
-    verify_with_yaml(new, rules_json)
+    verify_with_yaml(new, rules_json, selection)
 
 
 if __name__ == "__main__":

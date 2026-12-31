@@ -2,7 +2,7 @@
 
 把“说不清、要求偏浅”的需求，按需收成一张能执行、也能验收的任务单。
 
-给 [DeepSeek Harness](https://deepseek-harness.github.io/) 的一个小套装：**1 个按需技能 `reframe-sharpen` + 2 条 `dsh-prompt-rewriter` 自定义规则 + 几张检查单**。
+给 [DeepSeek Harness](https://deepseek-harness.github.io/) 的一个小套装：**1 个技能 + 1 条合并版 `dsh-prompt-rewriter` 规则**（`Reframe × Sharpen 需求深挖`）。装好后**点输入框右侧的鲸鱼尾巴（或 `Ctrl+E`）就直接用它**，不用先在规则菜单里挑模式。
 
 它改写了 Cursor [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的 `/reframe`、`/sharpen` 两页，并吸收了 pstack / cursor-team-kit 里“验收要外部证据”的做法。**不是完整的 pstack 移植**，只保留需求入口这一小块。
 
@@ -14,53 +14,47 @@
 | **Sharpen** | 方向定了，但方案浅、验收虚 | 高手多查什么、一手输入、具体方法、可复核验收 |
 | 按需补充 | 有具体信号才用 | 验收证据包、最小实验、改动前影响面、决策流水账 |
 
-**不该用**：改错字、跑已知命令、修一处明确 bug。清晰的小任务直接做；`reframe-sharpen` 是手动按需技能，不常驻、不自动触发。
+合并版规则自己判：说法模糊 → Reframe；方向已定但浅 → Sharpen；两者都缺 → 先 Reframe 再 Sharpen；已经清楚的小任务 → 原样返回 `UNCHANGED`。**不该用**：改错字、跑已知命令、修一处明确 bug。
 
-## 快速上手
+## 快速上手（装到别人的 DSH 里）
 
-### 1）装 DSH 技能（推荐，能读文件 / 开链接）
+前提：DSH 已安装 [`huaguoxingkong/dsh-prompt-rewriter`](https://github.com/huaguoxingkong/dsh-prompt-rewriter)（就是带鲸鱼尾巴的「提示词增强」插件）。
 
-把 `skill/reframe-sharpen/` 整个目录复制到 DSH 全局技能目录：
-
-- Windows: `%USERPROFILE%\.dsh\skills\reframe-sharpen\`
-- macOS / Linux: `~/.dsh/skills/reframe-sharpen/`
-
-（也可以放到项目的 `.dsh/skills/`。）DSH 会扫描 `<root>/<name>/SKILL.md` 并自动刷新技能目录。然后在对话里说：
-
-> 用 reframe-sharpen 技能对这段需求做 Reframe，材料在 …，只改写不执行：…
->
-> 帮我 Sharpen 这个已经定好范围的任务，只出任务单，等我确认。
-
-### 2）输入框一键改写（配合 `dsh-prompt-rewriter`）
-
-前提：DSH 里已经安装 [`huaguoxingkong/dsh-prompt-rewriter`](https://github.com/huaguoxingkong/dsh-prompt-rewriter)。
-
-把 `rewriter-rules/custom-rules.json` 整段粘进 **设置 → 提示词增强 → 自定义规则**；或者跑安装脚本（会先备份，默认只改 Windows DSH Desktop 的 `~/.dsh/profiles/desktop/cordis.patch.yml`，不动当前选中的规则）：
+在本仓库根目录运行：
 
 ```powershell
-python rewriter-rules/install.py --dry-run
-python rewriter-rules/install.py
+python install.py --dry-run   # 先看会改什么
+python install.py
 ```
 
-之后在输入框写草稿 → `Ctrl+J` 选 **Reframe 需求重构** 或 **Sharpen 需求深化** → `Ctrl+E`（或点鲸鱼尾巴）。它只替换输入框文字，**不会发送**。
+这个脚本一次做完三件事：
 
-> 输入框规则是单次模型调用，**没有网页工具**，只能依据草稿、输入框附件和对话。外部事实只能标「待核」。要读仓库、打开链接核实，用上面的技能版。
+1. 把 `skill/reframe-sharpen/` 复制到 `~/.dsh/skills/reframe-sharpen/`（DSH 技能）；
+2. 把合并版规则写进 desktop profile 的 `dsh-prompt-rewriter`（写前备份 `cordis.patch.yml`）；
+3. 把 `ruleSet` 设为 `custom:reframe-sharpen` —— **之后点鲸鱼尾巴 / `Ctrl+E` 直接就是它**，不用先按 `Ctrl+J` 选。
+
+装完回到 DSH 输入框，写草稿 → 点鲸鱼尾巴（或按 `Ctrl+E`）。它只替换输入框文字，**不会发送**。`Ctrl+J` 菜单里也可以切回别的规则。
+
+- 自定义 profile：`python install.py --profile-dir "…/profiles/desktop"`；看全部参数：`python install.py --help`。
+- 只想手动装：复制 `skill/reframe-sharpen/` 到 `~/.dsh/skills/`，把 `rewriter-rules/custom-rules.json` 整段贴进 **设置 → 提示词增强 → 自定义规则**，再把增强规则选成 **Reframe × Sharpen 需求深挖**。
+- 想在对话里用到能读文件、开链接的版本：说「用 reframe-sharpen 技能对这段需求做 Reframe，材料在 …，只改写不执行」。
+
+> 输入框规则是单次模型调用，**没有网页工具**，只能依据草稿、输入框附件和对话。外部事实只能标「待核」。要读仓库、打开链接核实，用技能版。
 
 ## 里面有什么
 
 | 路径 | 内容 |
 |---|---|
+| `install.py` | 一条命令装好技能 + 合并规则，并把鲸鱼尾巴的默认规则设成它 |
 | `skill/reframe-sharpen/SKILL.md` | 主技能：路由、硬规矩、Reframe、Sharpen、验收证据、影响面、任务单骨架 |
-| `skill/reframe-sharpen/references/acceptance-checklist.md` | 验收证据检查单（可证伪结论 / 对照 / 真实产物 / 判词） |
-| `.../minimal-experiment.md` | 最小实验卡 |
-| `.../blast-radius-checklist.md` | 改动共享接口 / 数据 / 配置前的影响面清单 |
-| `.../decision-log.tsv` | 决策流水账模板 |
-| `.../example-orca.md` | 一个从 Reframe 到 Sharpen 的示例（教学示例，不是已部署） |
-| `.../pilot-scorecard.md` | 3 样本 × A/B/C 的试点评分表：**模板，尚未执行** |
-| `rewriter-rules/` | 两条输入框规则正文、`custom-rules.json`、构建与安装脚本 |
+| `skill/reframe-sharpen/references/` | 验收检查单、最小实验、影响面清单、决策流水账、示例、试点评分表 |
+| `rewriter-rules/reframe-sharpen.md` | **合并版**输入框规则正文（Reframe + Sharpen 自动分流） |
+| `rewriter-rules/custom-rules.json` | 上面这条规则的 JSON（当前就 1 条） |
+| `rewriter-rules/install.py`、`build.py` | 写 profile / 从 md 重建 JSON |
+| `rewriter-rules/legacy/` | v0.2 的两条分模式旧规则，仅供参照，不再安装 |
 | `CHANGELOG.md`、`THIRD_PARTY_NOTICES.md` | 版本记录与上游署名 |
 
-`python rewriter-rules/build.py` 从两份 `.md` 重新生成 `custom-rules.json`。
+`python rewriter-rules/build.py` 从 `rewriter-rules/reframe-sharpen.md` 重新生成 `custom-rules.json`。
 
 ## 边界
 
