@@ -1,7 +1,7 @@
 # Verification record — 2026-12-31
 
 Environment: DSH **0.3.0-rc.4** (Windows), desktop profile
-`~/.dsh/profiles/desktop`; repo `reframe-sharpen-dsh`; installer at this commit.
+`~/.dsh/profiles/desktop`; repo `reframe-sharpen-dsh`.
 This is a record of what was actually observed, including what is **not** verified.
 
 ## Passed
@@ -15,22 +15,19 @@ This is a record of what was actually observed, including what is **not** verifi
 | Existing customRules preserved | Scratch profile had custom rule `other`; after `rewriter-rules/install.py` the list was `['other','reframe-sharpen']`, ruleSet = `custom:reframe-sharpen`; a rerun was a no-op | VERIFIED |
 | Live profile | `python install.py` on the real desktop profile upgraded `dsh-prompt-rewriter` 1.13.0 → vendored 1.14.0, left `ruleSet=custom:reframe-sharpen`, JSON round-trip via YAML | VERIFIED |
 | Whale-tail rule badge | After typing a draft in DSH, the composer tree shows `Button "当前规则集：Reframe × Sharpen 需求深挖"` and the whale-tail button `"把草稿改写得更清楚，保留你的原始要求"` | VERIFIED |
-| Whale-tail click invokes the enhancer | Clicked that button with the real UI. Its state changed to `"正在用当前模型增强提示词，点击可停止"` → the button is wired to the current (merged) rule. | VERIFIED (mechanism) |
+| Whale-tail click invokes the enhancer | Clicked that button with the real UI. Its state changed to `"正在用当前模型增强提示词，点击可停止"` | VERIFIED |
+| **Whale-tail end-to-end output** | After restoring the default model (a relay script had changed it to a DevSail relay token; restored to `provider: deepseek-account`, `model: deepseek-flash`, `reasoningEffort: max` from the 12-27 backup), a new conversation showed `DeepSeek-V4.1-Flash Max`. Typed the fuzzy draft about an AI-assistant status panel, clicked the whale-tail. The composer was replaced (3305 chars) with a Chinese task brief containing `## 目标（不改范围）`, `## 关键概念（Reframe）`, `## 一手输入`, `## 做法与顺序`, `## 最小实验`, `## 验收证据`, `## 需要用户先决定`, `## 不做 / 权限 / 回退`; the rule badge stayed `Reframe × Sharpen 需求深挖`; the button became `"回退到增强前的提示词（也可以按 Ctrl+Z）"`. | **VERIFIED** |
+| Public repo / anonymous access | After `PATCH /repos/... {"private":false}`: API returned `visibility=public`; anonymous `raw.githubusercontent.com/.../main/README.md`, `install.py`, `AGENTS.md`, `VERIFICATION.md`, `vendor/dsh-prompt-rewriter/package.json` all returned HTTP 200; `git -c credential.helper= ls-remote` with `GIT_TERMINAL_PROMPT=0` returned the remote `main` hash; HTML page 200 | VERIFIED |
 
 ## Not verified / blocked
 
 | Check | What happened | Verdict |
 |---|---|---|
-| Rewritten text follows the new rule | The actual model call failed in the long session with `DeepSeek Messages transport failed`; in a fresh conversation with the `token:deepseek-v4.1-flash-1214` model it returned `402 TOKEN_PACK_INSUFFICIENT` (Token 包可用余量不足). A temporary switch of the enhancer to `devsail/deepseek-v4.1-flash-1214-free` also ended in `TOKEN_PACK_INSUFFICIENT`; the temporary setting was reverted. No rewritten text was produced, so "output matches the Reframe/Sharpen structure" could not be observed. | **INCONCLUSIVE** (external model quota/transport; not a config failure) |
+| `UNCHANGED` small-task sample | The fuzzy-draft end-to-end case succeeded. A second, clearly-scoped sample was not completed in the UI (the automation click hit a transient element-coordinates error; the following turn hit ACCOUNT_QUOTA). The rule text handles `UNCHANGED`, but this was not observed live. | **INCONCLUSIVE** |
 | Other-agent automatic install in a real session | `AGENTS.md` + README commands are static; the clean-profile commands were run by us, not by a second independent agent reading only the repo. | **INCONCLUSIVE** until a second agent runs it |
-| Public repo / anonymous access | After `PATCH /repos/... {"private":false}`: API returned `visibility=public`; anonymous `raw.githubusercontent.com/.../main/README.md`, `install.py`, `AGENTS.md`, `VERIFICATION.md`, `vendor/dsh-prompt-rewriter/package.json` all returned HTTP 200; `git -c credential.helper= ls-remote` with `GIT_TERMINAL_PROMPT=0` returned `29ff455…` for `refs/heads/main`; HTML page 200 | VERIFIED |
 
-## How to finish the one open UI check
+## Notes
 
-With token budget available, in DSH: type a fuzzy draft, click the whale-tail button (or
-`Ctrl+E`), and confirm the composer is replaced by a Chinese task brief with
-`关键概念` / `验收证据` sections (or `UNCHANGED` for an already-clear draft). The selected
-rule label must read `Reframe × Sharpen 需求深挖`.
-
-Temporary enhancer-model pins used only for this test were removed; the profile has
-only `ruleSet` + `customRules` for the prompt-rewriter row again.
+- Earlier model errors (`DeepSeek Messages transport failed`, `402 TOKEN_PACK_INSUFFICIENT`) were caused by the default model pointing at a DevSail relay after another script changed it. After restoring the pre-relay `agent-default-model` config, the whale-tail rewrite succeeded as recorded above.
+- Temporary enhancer-model pins used during debugging were removed; the prompt-rewriter row is back to only `ruleSet` + `customRules`.
+- To re-run the remaining checks: type a clearly-scoped small draft and confirm the composer stays `UNCHANGED`; ask an independent agent to follow `AGENTS.md` in a fresh profile.
